@@ -275,6 +275,20 @@ details.row .in-card{padding:16px 0 4px}
 </section></div>
 </details></div>
   <div class="tier" id="side" style="margin-top:44px">Side projects</div><p class="sec-desc">Built for my own use. The patterns are the same ones I use at work.</p>
+  <div class="subtier" id="demos">Demos</div>
+  <p class="sec-desc">Working demos on made-up data.</p>
+  <div class="list"><details class="row" id="asknumbers"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Ask Your Numbers</span><span class="h">Finance questions in plain English, with numbers the AI cannot invent</span><span class="tag">Agent and web app</span></summary>
+<div class="inner"><div class="kicker" style="margin-bottom:4px">ask-your-numbers · Built with Claude</div><section class="proj in-card">
+  <div class="cols">
+    <div><h3>Problem</h3><p>A finance leader wants a number now and needs to trust it. An AI that writes its own queries and does its own math can return a number that looks right and is wrong.</p></div>
+    <div><h3>How AI is used</h3><p>The agent only chooses which metric, which months and which filters, from a fixed catalog of 29 metrics. One shared set of metric definitions computes every number (a semantic layer, Cube, over Postgres). The agent never writes SQL and never does arithmetic. Each answer comes with a chart and a Show how panel: the definition, the filters and the exact query that ran. The database connection is read-only, with row limits and per-visitor rate limits.</p></div>
+    <div><h3>Result</h3><p>On a test set of 40 finance questions, with expected answers computed straight from the database, the agent scored 40 of 40 twice in a row, with no wrong numbers. When a question is unclear or outside the catalog, it asks or declines. The company and its data are fictional. It runs privately and is not public yet.</p></div>
+  </div>
+  <p class="same"><b>Same pattern at work:</b> any team that needs answers from its own data, where every number has one definition and can be traced.</p>
+  <p class="repo"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"/></svg><span>Private repository:</span> <a href="https://github.com/powersac/ask-your-numbers#readme" target="_blank" rel="noopener">powersac/ask-your-numbers &#8599;</a></p>
+  <div class="figs"><figure><div class="plate"><button class="zoom" type="button" aria-label="View the image full screen"><img src="img/ask-your-numbers-how.png" alt="How it works. The agent picks the metric, the months and the filters. The semantic layer computes the number and returns the query it ran." loading="lazy"></button></div><figcaption>How it works. The agent picks the metric, the months and the filters. The semantic layer computes the number and returns the query it ran.</figcaption></figure></div>
+</section></div>
+</details></div>
   <div class="subtier" id="agents">Agents that run on their own</div>
   <p class="sec-desc">Scheduled work that does the sorting and digging, then asks me for the calls.</p>
   <div class="list"><details class="row" id="agentos"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Personal Agent Operating System</span><span class="h">An inbox that arrives already triaged</span><span class="tag">Scheduled agent</span></summary>
