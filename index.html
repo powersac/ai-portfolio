@@ -189,7 +189,7 @@ details.row .in-card{padding:16px 0 4px}
   <p class="lead" style="font-size:16px;color:var(--muted)">16 examples: business work first, then prototypes and personal systems. Everything is folded, so scan the list and open what is relevant. Each one gives the business problem, how AI is used and the result. Three link to public GitHub repositories. The rest are private, so ask me for a walkthrough. Images show working tools or their architecture, except where marked as mock-ups. Click any image to see it full screen.</p>
   <div class="toolbar"><button type="button" data-all="open">Open all</button><button type="button" data-all="close">Close all</button></div>
   <div class="tier" id="business" style="margin-top:44px">Business · 9 examples</div><p class="sec-desc">A product, the operating systems that ran the company behind it, and client work.</p>
-  <div class="list"><details class="row" id="platform"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">FlowMo</span><span class="h">The product: agents that answer from one governed model of a company&#x27;s data</span><span class="tag">Product</span></summary>
+  <div class="list"><details class="row" id="platform"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">FlowMo</span><span class="h">Data infrastructure product: AI agents that answer from one governed model of company data</span><span class="tag">Product</span></summary>
 <div class="inner"><div class="kicker" style="margin-bottom:4px">FlowMo product · Mostly written with AI coding tools</div><section class="proj in-card">
   <div class="cols">
     <div><h3>Problem</h3><p>Ask an AI about company data and it can give a different answer each time, because it guesses at the business rules. When a rule changes, every dashboard and every prompt has to change with it.</p></div>
@@ -273,13 +273,14 @@ details.row .in-card{padding:16px 0 4px}
   
 </section></div>
 </details>
-<details class="row" id="intake"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Resume Intake</span><span class="h">Resumes from email, a Drive folder, a form and a webhook, each passed on once</span><span class="tag">Working proof of concept</span></summary>
-<div class="inner"><div class="kicker" style="margin-bottom:4px">Resume intake for a recruiting company · Built with Claude</div><section class="proj in-card">
+<details class="row" id="intake"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Resume intake agent</span><span class="h">An agent workflow for resumes from an email inbox or a Google Drive folder</span><span class="tag">Working proof of concept</span></summary>
+<div class="inner"><div class="kicker" style="margin-bottom:4px">For a recruiting company · Built with Claude</div><section class="proj in-card">
   <div class="cols">
     <div><h3>Problem</h3><p>A recruiting company had to move each resume by hand into the folder its screening pipeline reads, at the moment a candidate had said yes.</p></div>
     <div><h3>How AI is used</h3><p>Built with Claude. Workflows in n8n watch four routes: a careers inbox, a Drive folder, an upload form and a webhook. A small Python service records where each file came from, checks it against everything that has already arrived, and passes each file on once. The intake step calls no AI model. Parsing and scoring are an optional stand-in, switched off with one setting.</p></div>
     <div><h3>Result</h3><p>Tested end to end with a live Google account: a resume emailed in and a resume dropped into Drive both arrived and were logged. Duplicate handling is covered by automated tests. Built on free, open source tools.</p></div>
   </div>
+  <figure><img src="img/resume-intake-flow.png" alt="Four sources, a careers inbox, a shared Drive folder, an upload form and a webhook, feed one intake step with no hand step. Each file goes on to the existing pipeline once, and duplicates are logged and set aside." style="width:100%;height:auto"></figure>
 </section></div>
 </details>
 <details class="row" id="recovery"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Recovery Support</span><span class="h">A recovery plan you mostly talk to</span><span class="tag">Voice app</span></summary>
