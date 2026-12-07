@@ -1,3 +1,3 @@
-# AI Portfolio
+# AI Work
 
-Carter Powers' examples of AI work, published as a single static page: https://powersac.github.io/ai-portfolio/
+Carter Powers' AI work, published as a single static page: https://powersac.github.io/ai-portfolio/
