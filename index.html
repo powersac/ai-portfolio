@@ -175,6 +175,14 @@ details.sec>.list details.row:last-child{border-bottom:0}
 details.row>summary{grid-template-columns:24px 310px 1fr auto}
 details.row .in-card{padding:16px 0 4px}
 @media (max-width:760px){details.row>summary{grid-template-columns:20px 1fr auto}}
+/* nested rows: smaller rows, indented */
+.games{margin:20px 0 0 14px;padding-left:14px;border-left:2px solid var(--line)}
+details.row.game>summary{grid-template-columns:18px 190px 1fr;gap:10px;padding:10px 6px}
+details.row.game>summary .t{font-size:16px}
+details.row.game>summary .h{font-size:15px}
+details.row.game>.inner{padding:0 6px 14px 34px;font-size:15px}
+details.row.game>.inner p{margin:0 0 8px;max-width:44em}
+@media (max-width:760px){.games{margin-left:0;padding-left:8px}details.row.game>summary{grid-template-columns:18px 1fr;gap:2px 8px}details.row.game>summary .h{grid-column:2;grid-row:2}details.row.game>.inner{padding-left:32px}}
 </style>
 </head>
 <body>
@@ -394,7 +402,32 @@ details.row .in-card{padding:16px 0 4px}
 </section></div>
 </details></div>
   <section class="pat" id="working" style="margin-top:44px"><h3>Working with me</h3><div class="pgrid"><div><b>How I engage.</b><span>As a full-time operator. I also take on select consulting projects where there is a clear need and a good fit.</span></div><div><b>Where we start.</b><span>One business goal, one owner and one number, agreed before any tool is chosen.</span></div><div><b>What I do.</b><span>I build the first version myself, inside your environment and accounts, with your team making the calls that should stay with a person.</span></div><div><b>How it ends.</b><span>A named owner on your team runs it as part of how they operate. If it does not hold up against the number, we stop it.</span></div></div><p style="margin:14px 0 0"><a style="color:var(--accent)" href="mailto:powersac@alum.mit.edu">powersac@alum.mit.edu</a></p></section>
-  <details class="more" id="personal"><summary>Personal builds (5)</summary><div class="list"><details class="row" id="fantasy"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Fantasy Football</span><span class="h">A week of decisions answered in one line</span><span class="tag">Scheduled agent</span></summary>
+  <details class="more" id="personal"><summary>Personal builds (5)</summary><div class="list"><details class="row" id="arcade"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Powers Arcade</span><span class="h">3D games where my kids are the characters, private to the family</span><span class="tag">3D web games, private</span></summary>
+<div class="inner"><div class="kicker" style="margin-bottom:4px">Powers Arcade · Built with AI coding tools</div><section class="proj in-card">
+  <div class="cols">
+    <div><h3>Problem</h3><p>I had 3D models of my two daughters and wanted games where they are the players, on any screen in the house. Their likenesses could not end up on anyone else&#x27;s servers, and nobody outside the family should be able to open the games.</p></div>
+    <div><h3>How AI is used</h3><p>An AI coding agent drives the Unity editor from the command line and builds every scene from code. The limits are written once, in a rules file in each repository: everything private, the models never leave my machine and my private repositories, ask before any deploy. Inside those limits the agent did the work that usually goes to an upload service on my own computer: it built the skeleton mapping, converted the animations and cut one model from about 200,000 triangles to 30,000. It checked animation by measuring bone positions, so no picture of the kids was ever sent anywhere.</p></div>
+    <div><h3>Result</h3><p>Four games so far. The characters live in one shared package, so a new game starts with both of them already walking, running and jumping. The site sits behind a sign-in that only lets in a short list of family email addresses, and the agent confirmed that list was in force before the site got an address.</p></div>
+  </div>
+  <p class="same"><b>Same pattern at work:</b> any build that touches data with hard limits on where it can go. Write the limits down once, and the agent works inside them and stops to ask at the edge.</p>
+  <div class="games">
+<details class="row game" id="arcade-hide-seek"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Powers Hide &amp; Seek</span><span class="h">One hides, the other seeks against a timer</span></summary>
+<div class="inner"><p>One kid hides while the other closes her eyes, then seeks against a timer. Then they swap. The family dog, modeled from one photo, follows the seeker and barks faster and louder as she gets close. The whole house is built from one small data file, so a room can be moved or added by changing a few numbers.</p><p><b>Controls:</b> Two players taking turns on one keyboard.</p></div>
+</details>
+<details class="row game" id="arcade-kart"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Powers Kart</span><span class="h">Three laps against a ghost of the other&#x27;s best run</span></summary>
+<div class="inner"><p>The kids take turns racing three laps against a see-through ghost of the other&#x27;s best run. Trophies pop up for beating the ghost and for best times. The ghost is a recording of a real race, saved in the browser.</p><p><b>Controls:</b> Two players taking turns on one keyboard.</p></div>
+</details>
+<details class="row game" id="arcade-stars"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Star Scramble</span><span class="h">A race to grab the most stars before the clock runs out</span></summary>
+<div class="inner"><p>The two of them race to grab the most stars before the clock runs out, against each other or against the computer. Every sound is made by code, so the game has no audio files.</p><p><b>Controls:</b> Two players on one keyboard, or one player with keyboard, gamepad or touch.</p></div>
+</details>
+<details class="row game" id="arcade-bridge"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Glass Bridge</span><span class="h">One side holds, the other breaks</span></summary>
+<div class="inner"><p>Cross a bridge one glass panel at a time. At each step, one side holds and the other breaks. Which side holds is picked at random every run. This was the first of the four games.</p><p><b>Controls:</b> Keyboard, gamepad or touch.</p></div>
+</details>
+  </div>
+  <p class="repo"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"/></svg><span>Private repositories, not linked. No screenshots here, because the games show my kids.</span></p>
+</section></div>
+</details>
+<details class="row" id="fantasy"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Fantasy Football</span><span class="h">A week of decisions answered in one line</span><span class="tag">Scheduled agent</span></summary>
 <div class="inner"><div class="kicker" style="margin-bottom:4px">Fantasy-Football · Built with AI coding tools</div><section class="proj in-card">
   <div class="cols">
     <div><h3>Problem</h3><p>Two leagues on two sites, with different rules and opposite goals: a keeper league building for next year and a family league playing to win now. Keeping up with injuries, waivers and trade deadlines in both is a weekly chore.</p></div>
@@ -460,17 +493,6 @@ details.row .in-card{padding:16px 0 4px}
   <p class="repo"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"/></svg><span>Private repository:</span> <a href="https://github.com/powersac/songbook" target="_blank" rel="noopener">powersac/songbook &#8599;</a></p>
   <div class="links"><a class="full" href="https://songbook.powersac.workers.dev" target="_blank" rel="noopener">Open the live app &#8599;</a></div>
   <div class="figs"><div class="phones"><figure class="ph"><div class="phone"><button class="zoom" type="button" aria-label="View the image full screen"><img src="img/songbook-guitar-drills.png" alt="Guitar drills with a timer and a streak counter." loading="lazy"></button></div><figcaption>Guitar drills: four short drills, a new mix each day, with a timer and a streak counter.</figcaption></figure><figure class="ph"><div class="phone"><button class="zoom" type="button" aria-label="View the image full screen"><img src="img/songbook-guitar-song.png" alt="A guitar song sheet with chord shapes and easier stand-ins." loading="lazy"></button></div><figcaption>A guitar song sheet. Hard barre chords show an easier stand-in next to them.</figcaption></figure><figure class="ph"><div class="phone"><button class="zoom" type="button" aria-label="View the image full screen"><img src="img/songbook-picking-tab.png" alt="Picking tab, drawn to fit the screen." loading="lazy"></button></div><figcaption>Banjo uke picking tab, drawn to fit the screen: two bars a line upright, more sideways.</figcaption></figure><figure class="ph"><div class="phone"><button class="zoom" type="button" aria-label="View the image full screen"><img src="img/songbook-song-list.png" alt="The song list, with dots for each song's checklist progress." loading="lazy"></button></div><figcaption>The banjo uke song list. Dots show each song&#x27;s checklist progress.</figcaption></figure></div></div>
-</section></div>
-</details>
-<details class="row" id="arcade"><summary><span class="arrow" aria-hidden="true">&#9656;</span><span class="t">Family Arcade</span><span class="h">3D games where my kids are the characters, private to the family</span><span class="tag">3D web games, private</span></summary>
-<div class="inner"><div class="kicker" style="margin-bottom:4px">Family Arcade · Built with AI coding tools</div><section class="proj in-card">
-  <div class="cols">
-    <div><h3>Problem</h3><p>I had 3D models of my two daughters and wanted games where they are the players, on any screen in the house. Their likenesses could not end up on anyone else&#x27;s servers, and nobody outside the family should be able to open the games.</p></div>
-    <div><h3>How AI is used</h3><p>An AI coding agent drives the Unity editor from the command line and builds every scene from code. The limits are written once, in a rules file in each repository: everything private, the models never leave my machine and my private repositories, ask before any deploy. Inside those limits the agent did the work that usually goes to an upload service on my own computer: it built the skeleton mapping, converted the animations and cut one model from about 200,000 triangles to 30,000. It checked animation by measuring bone positions, so no picture of the kids was ever sent anywhere.</p></div>
-    <div><h3>Result</h3><p>Two games so far, playable with a keyboard, a gamepad or touch on a phone or tablet. In the first, one player crosses a bridge of glass panels. In the second, the two of them race for stars, against each other or against the computer. The characters live in one shared package, so a new game starts with both of them already walking, running and jumping. The site sits behind a sign-in that only lets in a short list of family email addresses, and the agent confirmed that list was in force before the site got an address.</p></div>
-  </div>
-  <p class="same"><b>Same pattern at work:</b> any build that touches data with hard limits on where it can go. Write the limits down once, and the agent works inside them and stops to ask at the edge.</p>
-  <p class="repo"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"/></svg><span>Private repositories, not linked. No screenshots here, because the games show my kids.</span></p>
 </section></div>
 </details></div></details>
   <footer><span>Carter Powers</span><span>Updated December 2026</span></footer>
