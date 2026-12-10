@@ -169,6 +169,23 @@ td small { display: block; font-size: 12.5px; color: var(--muted); line-height: 
 .tech dd { margin: 0; font-size: 14.5px; }
 .tech code { font-family: var(--font-data); font-size: 13.5px; }
 
+/* Agent layer */
+.layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.layer { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.layer .eyebrow { font-size: 11px; }
+.layer p { font-size: 14.5px; color: var(--muted); }
+.layer .num { font-size: 13px; color: var(--ink); }
+.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.steps li { counter-increment: s; padding: 16px 16px 16px 0; font-size: 14.5px; color: var(--muted); }
+.steps li + li { padding-left: 16px; border-left: 1px solid var(--line); }
+.steps li::before { content: counter(s); display: block; font-family: var(--font-data); font-size: 20px; color: var(--accent); margin-bottom: 4px; }
+.steps b { color: var(--ink); font-weight: 600; display: block; }
+.checks { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; border-top: 1px solid var(--line); }
+.checks li { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.checks p { color: var(--muted); font-size: 15px; }
+td.verdict small { margin-top: 2px; }
+.finding { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 14px 18px; font-size: 15.5px; max-width: 86ch; }
+
 footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px; color: var(--muted); }
 
 @media (max-width: 760px) {
@@ -178,6 +195,11 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px
   .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
   .pair { grid-template-columns: 1fr; gap: 36px; }
   .tech { grid-template-columns: 1fr; }
+  .layers { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; }
+  .steps li, .steps li + li { padding: 14px 0; border-left: 0; }
+  .steps li + li { border-top: 1px solid var(--line); }
+  .checks { grid-template-columns: 1fr; }
   .lede { font-size: 17.5px; }
 }
 </style>
@@ -187,8 +209,8 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px
 
   <header class="intro">
     <p class="eyebrow">Best-practice open-source setup for powerful local machines &middot; As of December 2026</p>
-    <h1>A full set of capable AI models, running on one laptop</h1>
-    <p class="lede">Eight open models and two speech tools run entirely on a single laptop. There is no internet connection, no subscription, and no data leaving the machine.</p>
+    <h1>Capable AI models and a working agent, running on one laptop</h1>
+    <p class="lede">Eight open models, two speech tools, and an agent that reads files, writes files and runs commands, all on a single laptop. There is no internet connection, no subscription, and no data leaving the machine.</p>
   </header>
 
   <section aria-labelledby="h-system">
@@ -281,6 +303,26 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px
       </div>
       <figcaption>Open model files and an open runtime, loaded on one laptop, provide all five capabilities. The three items on the right have no link to the machine because the setup does not use them.</figcaption>
     </figure>
+  </section>
+
+  <section aria-labelledby="h-agent">
+    <div class="section-head">
+      <h2 id="h-agent">From chat to an agent that does the work</h2>
+      <p>A model on its own can only read text and write text. Two more open-source layers turn it into something that can carry out a task across files. All three run on the laptop.</p>
+    </div>
+    <div class="layers">
+      <div class="layer"><p class="eyebrow">Layer 1 &middot; thinks</p><h3>Model file</h3><p>The open weights. Swappable: any of the chat models in the table below.</p><p class="num">gpt-oss-120b by default</p></div>
+      <div class="layer"><p class="eyebrow">Layer 2 &middot; serves</p><h3>Model server</h3><p>Loads the weights and answers requests at a local address, in the same format the cloud AI services use.</p><p class="num">llama.cpp, open source</p></div>
+      <div class="layer"><p class="eyebrow">Layer 3 &middot; acts</p><h3>Agent</h3><p>Runs the loop, owns the tools, and gives the person a terminal or browser window to work in.</p><p class="num">OpenCode, open source (MIT)</p></div>
+    </div>
+    <ol class="steps">
+      <li><b>You ask</b>For example: total the sales for one region and save the number.</li>
+      <li><b>The agent briefs the model</b>It sends the request with a list of tools: read a file, write a file, run a command.</li>
+      <li><b>The model asks for a tool</b>It never touches the disk. It only names the tool and what to do with it.</li>
+      <li><b>The agent acts</b>It carries out the step, asking the person first where the settings require it, and returns the result.</li>
+      <li><b>Repeat until done</b>The model reads each result and picks the next step, then reports back.</li>
+    </ol>
+    <p class="muted" style="font-size:14.5px;max-width:86ch">Because the server speaks the standard request format, the pieces are interchangeable. A tool built for a cloud model can be pointed at the local address instead, and the agent here is configured to refuse every provider except the local one.</p>
   </section>
 
   <section aria-labelledby="h-models">
@@ -384,6 +426,64 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px
     </div>
   </section>
 
+  <section aria-labelledby="h-verified">
+    <div class="section-head">
+      <h2 id="h-verified">What was verified</h2>
+      <p>Each item was run on the machine, not assumed.</p>
+    </div>
+    <ul class="checks">
+      <li><h3>The files are intact</h3><p>All 18 model files matched the publisher's SHA-256 hash.</p></li>
+      <li><h3>Every model runs</h3><p>Each of the eight loaded and answered using the archived llama.cpp alone.</p></li>
+      <li><h3>It works with the connection off</h3><p>With Wi-Fi off and the laptop confirmed unreachable, models answered through llama.cpp and LM Studio, and a small model completed a multi-step agent task.</p></li>
+      <li><h3>The agent completes real tasks</h3><p>OpenCode, driven by a model on the laptop, created files, wrote and ran a script, and saved the correct result, in the terminal and in the browser.</p></li>
+      <li><h3>A small model can drive the agent</h3><p>gpt-oss-20b, a 12 GB model, completed the same task inside OpenCode. It and Gemma 4 12B (7 GB) each passed a separate multi-step tool test three times out of three.</p></li>
+      <li><h3>Nothing can leave by accident</h3><p>The agent offered hosted cloud models by default. A policy now blocks every provider except the local server, and its model list shows local models only.</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-work">
+    <div class="section-head">
+      <h2 id="h-work">Tested on real work</h2>
+      <p>Four models, the same four tasks, one run each. Times are seconds on this laptop. The writing verdicts are one reader's judgment.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Draft an email<small>from a research brief, under strict rules</small></th>
+            <th scope="col">Summarize a manual<small>about 14,000 tokens long</small></th>
+            <th scope="col">Write a function<small>scored on 24 hidden tests</small></th>
+            <th scope="col">Read a screenshot<small>tabs, numbers and a warning</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="model">gpt-oss-120b</td>
+            <td class="verdict">Weak<small>Copied an example word for word. <span class="num">24 s</span></small></td>
+            <td class="verdict">Accurate, over length<small><span class="num">33 s</span></small></td>
+            <td class="verdict"><span class="num">24/24</span><small>First try. <span class="num">17 s</span></small></td>
+            <td class="verdict"><span class="muted">No vision</span></td></tr>
+          <tr><td class="model">Qwen3.6-35B-A3B</td>
+            <td class="verdict">Good<small><span class="num">53 s</span></small></td>
+            <td class="verdict">Accurate<small><span class="num">66 s</span></small></td>
+            <td class="verdict"><span class="num">24/24</span><small>Second attempt, with a larger output allowance. <span class="num">248 s</span></small></td>
+            <td class="verdict">All correct<small><span class="num">13 s</span></small></td></tr>
+          <tr><td class="model">Gemma 4 31B</td>
+            <td class="verdict">Good<small><span class="num">155 s</span></small></td>
+            <td class="verdict">Accurate, tightest<small><span class="num">226 s</span></small></td>
+            <td class="verdict"><span class="num">24/24</span><small>First try. <span class="num">373 s</span></small></td>
+            <td class="verdict">One misread word<small><span class="num">47 s</span></small></td></tr>
+          <tr><td class="model">Qwen3.8-Flash-Next</td>
+            <td class="verdict">Best<small>Second attempt. <span class="num">165 s</span></small></td>
+            <td class="verdict">Accurate<small><span class="num">148 s</span></small></td>
+            <td class="verdict"><span class="num">0/24</span><small>Reasoned at length twice and never wrote the function. <span class="num">502 s</span></small></td>
+            <td class="verdict">All correct, most complete<small><span class="num">20 s</span></small></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="finding"><strong>No single model was best.</strong> The fastest and most reliable at code wrote the weakest email, and the best writer failed the coding task. A working setup keeps two or three models and uses each for what it does well.</p>
+  </section>
+
   <div class="pair">
     <section aria-labelledby="h-why">
       <div class="section-head">
@@ -392,7 +492,7 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px
       <ul class="points">
         <li>
           <h3>It works with no connection</h3>
-          <p>Every model was load-tested with only the archived runtime. The installers are stored with the models, so the whole kit can be rebuilt offline.</p>
+          <p>Models and the agent were run with Wi-Fi switched off. The installers are stored with the models, so the whole kit can be rebuilt offline.</p>
         </li>
         <li>
           <h3>The software is free</h3>
@@ -417,12 +517,26 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px
         <dt>Time</dt>
         <dd>Mostly the one-time download of the model files. After that, the kit copies from a drive and installs with no connection.</dd>
         <dt>Software cost</dt>
-        <dd><b>Zero.</b> llama.cpp is open source and LM Studio is free.</dd>
+        <dd><b>Zero.</b> llama.cpp and OpenCode are open source and LM Studio is free.</dd>
+        <dt>Effort</dt>
+        <dd><b>Not turnkey.</b> One person with AI assistance did it in under a day, and five things needed fixing on the way: a folder mismatch between the download and the chat app, a model that would not load until its context window was limited, two models that ran out of output allowance while reasoning, agent options that differed from the documentation, and cloud models offered by default.</dd>
         <dt>Platforms</dt>
         <dd>The GGUF model format runs on Mac, Windows, and Linux. Installers for Mac and Windows are in the archive.</dd>
       </dl>
     </section>
   </div>
+
+  <section aria-labelledby="h-limits">
+    <div class="section-head">
+      <h2 id="h-limits">What is not yet tested</h2>
+    </div>
+    <ul class="checks">
+      <li><h3>Ordinary hardware</h3><p>Everything ran on a 128 GB machine. The two small models are sized for a 16 GB laptop but were not measured on one, where they would run several times slower.</p></li>
+      <li><h3>Harder agent work</h3><p>The agent tasks were short: a handful of steps in a small folder. Long tasks across a large project were not tried.</p></li>
+      <li><h3>Repeat runs</h3><p>Each task in the four-model comparison was run once, so those results are a first impression.</p></li>
+      <li><h3>Other platforms</h3><p>The format and tools support Windows and Linux. Nothing here was measured on them.</p></li>
+    </ul>
+  </section>
 
   <footer><a href="../" style="color:var(--accent)">Carter Powers, AI work</a>. Built and verified December 2026. All figures were measured on the machine described above. Model names, sizes, and licences are correct as of that date.</footer>
 
