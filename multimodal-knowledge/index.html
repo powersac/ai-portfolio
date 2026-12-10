@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal knowledge management</title>
+<meta name="description" content="A three-tab brief by Carter Powers on searching slides, PDFs, audio and video together with AI, worked through a professor's course materials.">
+<meta name="author" content="Carter Powers">
+<meta name="claude:search" content="A three-tab brief on multimodal knowledge management: a low-cost way to search slides, PDFs, audio and video together, worked through the example of a professor's course materials. It has an animated pipeline diagram, options ranked by cost, plain-language trade-offs, and a first test a developer can run. Similar to an architecture one-pager or RAG design note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, personal brief from one operator to a founder; conclusion first, plain words.
+   IDEA: a journal article with one working figure, the pipeline, with content flowing through it.
+   PICTURE: a vertical pipeline, files in at the top, a cited answer out at the bottom; a slow, brief pulse.
+   COLOUR and TYPE: white ground, ink, a muted slate blue; Spectral headings, Inter text.
+   LAYOUT: title band, tab row, one tab at a time; figure beside principles on wide screens. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1018);--ink:light-dark(#16181d,#e6e7ee);--mute:light-dark(#5d626e,#a2a6b4);--acc:light-dark(#3d5a8a,#9db4dd);--accbg:light-dark(#eef2f8,#182033);--core:light-dark(#dfe6f1,#223050);--line:light-dark(#e3e5ea,#272b3b);--panel:light-dark(#f6f7f9,#151826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,30px);margin-top:1.4em}h3{font-size:19px;margin-top:1.2em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1160px;margin:0 auto}
+p{max-width:68ch}a{color:var(--acc)}code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+.note{font-size:13.5px;color:var(--mute)}
+.tag{font-size:12.5px;font-weight:600;color:var(--acc);background:var(--accbg);border-radius:4px;padding:2px 7px;white-space:nowrap}
+.btn{font:500 14px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 14px;min-height:40px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);padding-bottom:0}
+.for{font-size:14px;color:var(--mute);margin:0 0 14px;max-width:none}
+.lede{font-size:18px;max-width:64ch;margin:0 0 14px}
+.lede2{font-size:16px;color:var(--mute);max-width:64ch;margin:0 0 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tabs button{font:500 15px Inter,sans-serif;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<header class="band top"><div class="wrap">
+<p class="for">By <a href="https://www.linkedin.com/in/carterpowers/">Carter Powers</a> · <a href="../">more of my AI work</a> · December 2026</p>
+<h1>Multimodal knowledge management</h1>
+<p class="lede">How to search slides, PDFs, audio and video together with AI, without forcing everything into text.</p>
+<p class="lede2">The short version: keep each file in its best form, put everything in one search index, and have every answer point to the exact page or minute. The worked example is a professor with course slides, readings and recorded lectures. The same approach fits any mix of documents, decks and recordings.</p>
+<nav class="tabs" role="tablist" aria-label="Sections">
+<button role="tab" id="t-approach" aria-controls="approach" aria-selected="true">1. The approach</button>
+<button role="tab" id="t-tools" aria-controls="tools" aria-selected="false">2. Options and costs</button>
+<button role="tab" id="t-test" aria-controls="test" aria-selected="false">3. Technical prototype</button>
+</nav>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pipe{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.pipe text{font-family:Inter,sans-serif;fill:var(--ink)}
+.pipe .src rect{fill:var(--bg);stroke:var(--mute);stroke-width:1}
+.pipe .form rect{fill:var(--accbg);stroke:var(--acc);stroke-width:.8}
+.pipe .core rect{fill:var(--core);stroke:var(--acc);stroke-width:.8}
+.pipe .edge{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4;opacity:.7}
+.pipe .dot{fill:var(--acc);opacity:.55}.pipe .sub{fill:var(--mute);font-size:12.5px}
+.replay{display:block;margin:6px auto 0;font-size:13px;min-height:34px;padding:6px 12px}
+.define{background:var(--panel);border-radius:10px;padding:14px 18px;margin:0 0 18px;font-size:15px}
+ol.pr{padding:0;margin:0;list-style:none;counter-reset:p}
+ol.pr li{counter-increment:p;padding:14px 0 14px 44px;border-top:1px solid var(--line);position:relative}
+ol.pr li::before{content:counter(p);position:absolute;left:0;top:14px;width:28px;height:28px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:600;font-size:14px;display:grid;place-items:center}
+ol.pr b{display:block;font-weight:600;margin-bottom:2px}
+.example{background:var(--panel);border-radius:10px;padding:18px 20px;margin-top:28px}
+.example .q{font-family:Spectral,serif;font-size:20px;margin:0 0 10px}
+.hit{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.fit li{margin:.55em 0}
+</style>
+<main>
+<section id="approach" role="tabpanel" aria-labelledby="t-approach" class="band"><div class="wrap">
+<div class="grid">
+<figure style="margin:0">
+<svg class="pipe" viewBox="0 0 440 540" role="img" aria-labelledby="pt pd">
+<title id="pt">The pipeline</title>
+<desc id="pd">Slides and PDFs become page images. Audio and video become timestamped transcript chunks. Video also gives frames. One embedding model turns all of them into vectors in one database table. A low-cost model answers questions and cites the slide or minute.</desc>
+<g class="src"><rect x="10" y="20" width="95" height="46" rx="6"/><text x="57" y="48" text-anchor="middle" font-size="14">Slides</text></g>
+<g class="src"><rect x="118" y="20" width="95" height="46" rx="6"/><text x="165" y="48" text-anchor="middle" font-size="14">PDFs</text></g>
+<g class="src"><rect x="226" y="20" width="95" height="46" rx="6"/><text x="273" y="48" text-anchor="middle" font-size="14">Audio</text></g>
+<g class="src"><rect x="334" y="20" width="95" height="46" rx="6"/><text x="381" y="48" text-anchor="middle" font-size="14">Video</text></g>
+<path id="e1" class="edge" d="M57 66 L57 130"/><path id="e2" class="edge" d="M165 66 L165 130"/>
+<path id="e3" class="edge" d="M273 66 L273 130"/><path id="e4" class="edge" d="M381 66 L381 98 L305 98 L305 130"/>
+<path id="e5" class="edge" d="M395 66 L395 130"/>
+<g class="form"><rect x="10" y="130" width="200" height="58" rx="6"/><text x="110" y="155" text-anchor="middle" font-size="14" font-weight="600">Page images</text><text class="sub" x="110" y="175" text-anchor="middle">one per slide or page</text></g>
+<g class="form"><rect x="222" y="130" width="112" height="58" rx="6"/><text x="278" y="155" text-anchor="middle" font-size="14" font-weight="600">Transcript</text><text class="sub" x="278" y="175" text-anchor="middle">60s, timed</text></g>
+<g class="form"><rect x="344" y="130" width="86" height="58" rx="6"/><text x="387" y="155" text-anchor="middle" font-size="14" font-weight="600">Frames</text><text class="sub" x="387" y="175" text-anchor="middle">every 30s</text></g>
+<path id="e6" class="edge" d="M110 188 L110 214 L160 214 L160 240"/><path id="e7" class="edge" d="M278 188 L278 240"/>
+<path id="e8" class="edge" d="M387 188 L387 214 L330 214 L330 240"/>
+<g class="core"><rect x="60" y="240" width="320" height="64" rx="8"/><text x="220" y="267" text-anchor="middle" font-size="15" font-weight="600">One embedding model</text><text class="sub" x="220" y="288" text-anchor="middle">turns each item into searchable meaning</text></g>
+<path id="e9" class="edge" d="M220 304 L220 350"/>
+<g class="form"><rect x="60" y="350" width="320" height="64" rx="8"/><text x="220" y="377" text-anchor="middle" font-size="15" font-weight="600">One database table</text><text class="sub" x="220" y="398" text-anchor="middle">each row links back to its source</text></g>
+<path id="e10" class="edge" d="M220 414 L220 460"/>
+<g class="core"><rect x="60" y="460" width="320" height="64" rx="8"/><text x="220" y="487" text-anchor="middle" font-size="15" font-weight="600">Low-cost answer model</text><text class="sub" x="220" y="508" text-anchor="middle">cites "Lecture 6, slide 12, 14:32"</text></g>
+<g id="dots"></g>
+</svg>
+<button class="btn replay" type="button" id="replay" hidden>Replay the flow</button>
+</figure>
+<div>
+<p class="define"><b>One term to know.</b> An <i>embedding model</i> turns a page, image or clip into a list of numbers that captures its meaning. Similar things end up close together, so you can search by meaning instead of exact words. Newer models do this for text and images in the same space, which is what makes "search everything at once" possible.</p>
+<h2 style="margin-top:0">Why this works</h2>
+<ol class="pr">
+<li><b>Keep each format in its best form.</b>Slides and PDF pages stay as images, so diagrams, tables and equations survive. Speech becomes text, because in a lecture the words carry the meaning.</li>
+<li><b>Don't pay video prices for a talking head.</b>A lecture video is mostly speech plus slides, so capture those two directly. Process raw audio or video only when sound or motion is the content: music, pronunciation, lab demos.</li>
+<li><b>One model, one index.</b>A single question searches slides, readings and recordings together. No separate systems to stitch back together.</li>
+<li><b>Link what was said to what was on screen.</b>Each piece of transcript points to the slide showing at that moment. Users get the exact minute and the slide, which is what they'll actually use.</li>
+<li><b>Show the answer model the real thing.</b>After search, send the actual slide images and transcript text to the AI, not summaries of them. It cites what it used.</li>
+<li><b>Test search before building screens.</b>Thirty real questions will tell you whether this works for a course. That takes an afternoon of a developer's time.</li>
+</ol>
+</div>
+</div>
+<div class="example">
+<p class="q">A student asks: "Why does the professor say elasticity changes the best price?"</p>
+<div class="hit"><span class="tag">Lecture 6 · 14:32</span><span>The moment in the recording where it's explained, plus the slide on screen</span></div>
+<div class="hit"><span class="tag">Slide 12</span><span>The demand-curve diagram, found as an image</span></div>
+<div class="hit"><span class="tag">Reading 3 · p. 41</span><span>The textbook page with the worked example</span></div>
+<p class="note" style="margin:10px 0 0">Illustrative example, not real course data.</p>
+</div>
+
+<h2>Take it and run with it</h2>
+<p>Download this page and upload it to ChatGPT, Claude or Gemini to keep going: adapt it to your product, re-run the costs for a real course, or turn the technical prototype into a task list. Feel free to reuse any of it.</p>
+<div class="row">
+<button class="btn" type="button" id="dl">Download this page</button>
+<button class="btn" type="button" id="cp">Copy the page's code</button>
+<button class="btn" type="button" id="cpp">Copy a starter prompt</button>
+</div>
+<p class="note" id="dlnote">If Download does nothing in your viewer, use "Copy the page's code", paste it into a text file and save it as .html.</p>
+<p class="prompt" id="prompt">I'm attaching a short plan for searching slides, PDFs, audio and video together with AI. Read the whole page. Then help me adapt it to my own content and product: what to build first, what it would cost for one course, and a one-week task list for a developer.</p>
+
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13.5px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600}
+.opts td:first-child{min-width:150px}.opts .tag{display:inline-block;margin-top:6px}
+.opts tr.rec td{background:var(--accbg)}
+.opts .tech{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+td.num{font-family:Spectral,serif;font-size:18px;white-space:nowrap}
+.warnrow td{color:var(--mute)}
+h2.sec{margin-top:1.8em}
+ul.to{padding-left:1.1em}ul.to li{margin:.5em 0}
+.src-list{font-size:14px}.src-list li{margin:.3em 0}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:8px}
+.terms div{background:var(--panel);border-radius:8px;padding:12px 14px;font-size:14.5px}
+</style>
+<section id="tools" role="tabpanel" aria-labelledby="t-tools" class="band" hidden><div class="wrap">
+<h2 style="margin-top:0">Four ways to build it, cheapest first</h2>
+<p>All four use the same design. They differ in where the AI runs and how much raw media gets processed. Costs assume one course: about 40 hours of recorded lectures, 1,200 slides and 1,000 pages of readings.</p>
+<div class="scroll"><table class="stack opts">
+<thead><tr><th>Option</th><th>In plain terms</th><th>Setup per course</th><th>Per 10,000 questions</th><th>You need</th><th>Best for</th></tr></thead>
+<tbody>
+<tr class="rec"><td>1. Fully open, on your own computer <span class="tag">Best for a nonprofit with a GPU</span></td><td>Everything runs on one machine you control. All free, open-source software.<span class="tech">faster-whisper, EmbeddingGemma 2, Postgres + pgvector, an open vision model via Ollama</span></td><td class="num">$0</td><td class="num">$0</td><td>One computer with an NVIDIA graphics card, and a developer to set it up</td><td>Lowest cost. Content never leaves your machine</td></tr>
+<tr><td>2. Open search, hosted answers</td><td>Same as option 1, but a paid AI service writes the answers.<span class="tech">Answers from Gemini Flash tier or Claude Haiku</span></td><td class="num">$0</td><td class="num">about $50</td><td>The same computer, plus an API account</td><td>Better answers than small local models, still very cheap</td></tr>
+<tr class="rec"><td>3. Hosted, Gemini best practice <span class="tag">Best with no GPU</span></td><td>Everything runs on paid cloud services. Nothing to install or maintain.<span class="tech">Hosted transcription, Gemini Embedding 2 on text and page images, Supabase, Gemini Flash tier</span></td><td class="num">$5 to $15</td><td class="num">about $50</td><td>API accounts only. No hardware</td><td>Fastest start, nothing to maintain</td></tr>
+<tr class="warnrow"><td>4. Hosted, process everything raw</td><td>Option 3, plus the AI processes the raw audio and video files directly.<span class="tech">Gemini Embedding 2 on audio and video clips</span></td><td class="num">$90 to $185</td><td class="num">about $50</td><td>API accounts only</td><td>Only when sound or motion is the content: music, pronunciation, lab demos</td></tr>
+</tbody></table></div>
+<p class="note">Costs are my estimates from published prices, and processing time is based on published benchmarks. Treat them as within 2x, not exact. Options 1 and 2 still cost electricity and the computer itself. Per-question cost assumes about 5 slide images and some transcript text go with each question.</p>
+
+<h2 class="sec">Trade-offs to decide on</h2>
+<ul class="to">
+<li><b>Open vs hosted.</b> Open is free and keeps content on your own machine, but someone has to run it. Hosted means nothing to maintain, but you pay per use and content goes to the vendor. For a nonprofit or education pilot, I'd start open.</li>
+<li><b>Pick one embedding model and stick with it.</b> Results from different models can't be searched together. Switching later means reprocessing everything, which at one course's size takes minutes to hours.</li>
+<li><b>Page images and text, both.</b> Images keep diagrams and equations. Text is better for exact terms like course codes and names. Store both and search both.</li>
+<li><b>Raw audio and video.</b> Worth it only when sound or motion is the content. For a typical lecture, a transcript plus slide snapshots covers it at a fraction of the cost.</li>
+<li><b>A more accurate upgrade for dense pages.</b> "Multi-vector" models (ColPali-style, such as ColQwen) find things on busy pages better but store about 8x more data. Start simple and upgrade only if page search misses.</li>
+<li><b>Student privacy.</b> If students can be seen or heard in recordings, FERPA may apply. Option 1 keeps everything local. With hosted options, use paid tiers with no training on your data, and confirm each vendor's terms.</li>
+<li><b>Check licenses.</b> Some strong models aren't fully open. jina-embeddings-v4, for example, uses the Qwen Research License. EmbeddingGemma 2 and Qwen3-VL-Embedding are Apache 2.0, free for commercial use.</li>
+</ul>
+
+<h2 class="sec">The tools, step by step</h2>
+<p class="note" style="margin-top:-6px">For whoever builds it. The options table above is the decision.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Step</th><th>Free / open source</th><th>Low-cost hosted</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Slides to images</td><td>LibreOffice (PPT to PDF) + PyMuPDF (PDF to PNG)</td><td>Same</td><td>One image per slide or page. Keep the extracted text too.</td></tr>
+<tr><td>Transcription</td><td>faster-whisper with Whisper large-v3-turbo (MIT license)</td><td>OpenAI gpt-4o-mini-transcribe, about $0.003/min. Groq Whisper, about $0.04/hour</td><td>40 hours of lectures: $2 to $7 hosted, or about 1 to 2 hours on a local GPU.</td></tr>
+<tr><td>Frames</td><td>ffmpeg</td><td>Same</td><td>One frame every 30 seconds is enough to start.</td></tr>
+<tr><td>Embeddings</td><td>EmbeddingGemma 2 (Apache 2.0; text, image, audio and video in one space; runs on a laptop or modest GPU). Alternative: Qwen3-VL-Embedding-2B (Apache 2.0)</td><td>Gemini Embedding 2: $0.20 per million text tokens, about half with batch. Images cost more, audio and video much more</td><td>Pick one model.</td></tr>
+<tr><td>Database</td><td>Postgres + pgvector</td><td>Supabase free tier: 500 MB database, 1 GB files</td><td>About 10,000 rows per course. Keep videos where the school already hosts them.</td></tr>
+<tr><td>Answer model</td><td>An open vision model (for example Qwen3-VL or Gemma) via Ollama</td><td>Gemini Flash tier or Claude Haiku, about half a cent per question</td><td>Must accept images, so it can read the slides it finds.</td></tr>
+</tbody></table></div>
+
+<h3>Terms on this page</h3>
+<div class="terms">
+<div><b>RAG</b> (retrieval-augmented generation): search your own content first, then have the AI answer only from what it found.</div>
+<div><b>Vector database</b>: a database that stores embeddings and finds the closest matches to a question.</div>
+<div><b>GPU</b>: a graphics card. It makes AI models run fast on your own computer.</div>
+<div><b>Open source / open weights</b>: free to download and run yourself. Check the license for commercial use.</div>
+</div>
+
+<h3>Sources</h3>
+<ul class="src-list">
+<li><a href="https://gemma.ai/models/embeddinggemma/model-card-v2/">EmbeddingGemma 2 model card</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B">Qwen3-VL-Embedding-2B on Hugging Face</a></li>
+<li><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-embedding-2/">Gemini Embedding 2 announcement</a></li>
+<li><a href="https://github.com/SYSTRAN/faster-whisper">faster-whisper</a></li>
+<li><a href="https://github.com/pgvector/pgvector">pgvector</a></li>
+<li><a href="https://supabase.com/pricing">Supabase pricing</a></li>
+<li><a href="https://arxiv.org/abs/2505.05666">Vision-based vs OCR document retrieval (ColPali comparison)</a></li>
+</ul>
+</div></section>
+
+<style>
+.who{border:1px solid var(--acc);background:var(--accbg);border-radius:10px;padding:16px 20px;margin:0 0 22px}
+.who p{margin:.3em 0}
+.step{border-top:1px solid var(--line);padding:18px 0}
+.step h3{margin-top:0}
+.plain{font-size:15px;color:var(--mute);margin:.2em 0 .6em}
+.codebox{position:relative;margin:10px 0}
+.codebox pre{background:var(--panel);border-radius:8px;padding:16px;margin:0;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;font:500 13px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--acc)}
+</style>
+<section id="test" role="tabpanel" aria-labelledby="t-test" class="band" hidden><div class="wrap">
+<div class="who">
+<p><b>What it takes.</b> Someone comfortable with Python and Docker, and about a day for the first run. Everything needed is on this tab, so it can be handed to anyone on your team as is.</p>
+<p><b>What it proves.</b> Whether search finds the right slide, page or minute for real questions, before anyone builds screens. It uses option 1 (all free, open source).</p>
+</div>
+<p>You'll need Python 3.11+, Docker, ffmpeg and LibreOffice. A computer with an NVIDIA graphics card makes transcription fast. Without one it still works, but expect it to take about as long as the recording itself. Gather one lecture's materials: the deck, one reading PDF and the recording.</p>
+
+<div class="step"><h3>1. Start the database</h3>
+<p class="plain">Creates the one table that holds everything.</p>
+<div class="codebox"><pre><code>docker run -d --name coursedb -e POSTGRES_PASSWORD=pass -p 5432:5432 pgvector/pgvector:pg17</code></pre></div>
+<p>Save this as <code>schema.sql</code>, then run <code>docker exec -i coursedb psql -U postgres &lt; schema.sql</code></p>
+<div class="codebox"><pre><code>create extension if not exists vector;
+create table chunks (
+  id            bigserial primary key,
+  source        text not null,     -- file name
+  chunk_type    text not null,     -- page | transcript | keyframe
+  page_no       int,
+  start_s       int,
+  end_s         int,
+  content_text  text,
+  image_path    text,
+  on_screen_id  bigint references chunks(id),  -- frame showing while spoken
+  embedding     vector(768) not null
+);
+create index on chunks using hnsw (embedding vector_cosine_ops);</code></pre></div>
+</div>
+
+<div class="step"><h3>2. Install the software</h3>
+<p class="plain">The first run also downloads the AI models, a few GB in total.</p>
+<div class="codebox"><pre><code>pip install faster-whisper sentence-transformers transformers pymupdf "psycopg[binary]" pgvector</code></pre></div>
+</div>
+
+<div class="step"><h3>3. Load one lecture: <code>ingest.py</code></h3>
+<p class="plain">Turns slides into images, transcribes the recording, grabs a frame every 30 seconds, and stores it all with links between what was said and what was on screen.</p>
+<div class="codebox"><pre><code>import sys, subprocess, pathlib
+import fitz, psycopg
+from pgvector.psycopg import register_vector
+from faster_whisper import WhisperModel
+from sentence_transformers import SentenceTransformer
+
+DB = "postgresql://postgres:pass@localhost:5432/postgres"
+OUT = pathlib.Path("work"); OUT.mkdir(exist_ok=True)
+emb = SentenceTransformer("google/embeddinggemma-2")
+
+def vec_text(t):
+    return emb.encode(t, prompt_name="Document", normalize_embeddings=True)
+
+def vec_image(p):
+    # Media input format per the EmbeddingGemma 2 model card.
+    return emb.encode({"text": "&lt;|image|&gt;", "image": [str(p)]}, normalize_embeddings=True)
+
+def add(cur, **r):
+    row = dict(page_no=None, start_s=None, end_s=None, content_text=None, image_path=None)
+    row.update(r)
+    cur.execute("""insert into chunks (source, chunk_type, page_no, start_s, end_s,
+        content_text, image_path, embedding) values (%(source)s, %(chunk_type)s,
+        %(page_no)s, %(start_s)s, %(end_s)s, %(content_text)s, %(image_path)s, %(embedding)s)""", row)
+
+def do_pdf(cur, pdf):
+    for i, page in enumerate(fitz.open(pdf), 1):
+        img = OUT / f"{pathlib.Path(pdf).stem}_p{i:03}.png"
+        page.get_pixmap(dpi=110).save(img)
+        add(cur, source=pdf, chunk_type="page", page_no=i, content_text=page.get_text(),
+            image_path=str(img), embedding=vec_image(img))
+
+def do_media(cur, path, video):
+    segs, _ = WhisperModel("large-v3-turbo", device="auto", compute_type="int8").transcribe(path)
+    buf, start, end = [], 0.0, 0.0
+    def flush():
+        text = " ".join(buf).strip()
+        if text:
+            add(cur, source=path, chunk_type="transcript", start_s=int(start), end_s=int(end),
+                content_text=text, embedding=vec_text(text))
+    for s in segs:
+        buf.append(s.text); end = s.end
+        if end - start &gt;= 60:
+            flush(); buf, start = [], end
+    flush()
+    if video:
+        fdir = OUT / f"{pathlib.Path(path).stem}_frames"; fdir.mkdir(exist_ok=True)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", "fps=1/30",
+                        str(fdir / "%05d.png")], check=True)
+        for f in sorted(fdir.glob("*.png")):
+            add(cur, source=path, chunk_type="keyframe", start_s=(int(f.stem) - 1) * 30,
+                image_path=str(f), embedding=vec_image(f))
+
+LINK = """update chunks t set on_screen_id = (select k.id from chunks k
+  where k.source = t.source and k.chunk_type = 'keyframe' and k.start_s &lt;= t.start_s
+  order by k.start_s desc limit 1) where t.chunk_type = 'transcript'"""
+
+with psycopg.connect(DB, autocommit=True) as conn:
+    register_vector(conn); cur = conn.cursor()
+    for f in sys.argv[1:]:
+        ext = pathlib.Path(f).suffix.lower()
+        if ext in (".pptx", ".ppt"):
+            subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(OUT), f], check=True)
+            do_pdf(cur, str(OUT / f"{pathlib.Path(f).stem}.pdf"))
+        elif ext == ".pdf": do_pdf(cur, f)
+        elif ext in (".mp3", ".wav", ".m4a"): do_media(cur, f, video=False)
+        elif ext in (".mp4", ".mov", ".mkv"): do_media(cur, f, video=True)
+    cur.execute(LINK)
+    print("done")</code></pre></div>
+<div class="codebox"><pre><code>python ingest.py lecture6.pptx reading6.pdf lecture6.mp4</code></pre></div>
+<p class="note">If the image step errors, check the EmbeddingGemma 2 model card for its current image input format. Load the model in bfloat16 or float32, not float16.</p>
+</div>
+
+<div class="step"><h3>4. Ask questions: <code>query.py</code></h3>
+<p class="plain">Prints the 5 closest matches, with the page or minute for each.</p>
+<div class="codebox"><pre><code>import sys, psycopg
+from pgvector.psycopg import register_vector
+from sentence_transformers import SentenceTransformer
+
+emb = SentenceTransformer("google/embeddinggemma-2")
+q = emb.encode(sys.argv[1], prompt_name="SearchQuery", normalize_embeddings=True)
+with psycopg.connect("postgresql://postgres:pass@localhost:5432/postgres") as conn:
+    register_vector(conn)
+    rows = conn.execute("""select chunk_type, source, page_no, start_s,
+        left(coalesce(content_text, ''), 100), 1 - (embedding &lt;=&gt; %s)
+        from chunks order by embedding &lt;=&gt; %s limit 5""", (q, q)).fetchall()
+for kind, src, page, t, text, sim in rows:
+    where = f"page {page}" if page else f"{t // 60}:{t % 60:02}"
+    print(f"{sim:.2f}  {kind:&lt;10} {src}  {where}  {text}")</code></pre></div>
+<div class="codebox"><pre><code>python query.py "what did the professor say about the midterm?"</code></pre></div>
+</div>
+
+<div class="step"><h3>5. Score it (no code needed)</h3>
+<p>Write down 30 questions students actually asked, ideally from office hours or a course forum. Next to each, note where the answer lives: a page number or a minute. Run each one and count how often the right place shows up in the top 5.</p>
+<p>My rule of thumb: if it's in the top 5 at least 8 times out of 10, the approach works for this course and it's time to add the answer step and screens. If not, the misses usually point to the fix: add keyword search, use shorter transcript chunks, or try Qwen3-VL-Embedding for the slides.</p>
+</div>
+
+<div class="step"><h3>6. Then add the answer step</h3>
+<p>For each question, take the top 5 to 8 results. Send the slide images and transcript text to an AI model that can read images, with one instruction: answer only from these sources and cite the slide number or timestamp for each claim. Link each citation to the right second of the lecture video.</p>
+</div>
+</div></section>
+
+</main>
+
+<style>
+.keep .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.prompt{background:var(--panel);border-radius:8px;padding:14px 16px;font-size:15px;max-width:76ch}
+</style>
+
+
+<script>
+{
+  const clean = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const ids = ['approach', 'tools', 'test'];
+  function show(id, push) {
+    if (!ids.includes(id)) id = 'approach';
+    for (const t of tabs) {
+      const on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    }
+    if (push && location.hash !== '#' + id) { try { location.hash = id; } catch (e) {} }
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { show(t.getAttribute('aria-controls'), true); window.scrollTo({top: 0}); });
+    t.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  });
+  window.addEventListener('hashchange', () => show(location.hash.slice(1), false));
+  show(location.hash.slice(1), false);
+
+  const dots = document.getElementById('dots');
+  const replay = document.getElementById('replay');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const order = [[1,0],[2,0],[3,0],[4,0],[5,0],[6,1.2],[7,1.2],[8,1.2],[9,2.4],[10,3.6]];
+  function play() {
+    dots.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    for (const [e, delay] of order) {
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('r', '3'); c.setAttribute('class', 'dot'); c.setAttribute('visibility', 'hidden');
+      const m = document.createElementNS(ns, 'animateMotion');
+      m.setAttribute('dur', '1.2s'); m.setAttribute('begin', 'indefinite'); m.setAttribute('fill', 'remove');
+      const mp = document.createElementNS(ns, 'mpath'); mp.setAttribute('href', '#e' + e);
+      m.appendChild(mp); c.appendChild(m); dots.appendChild(c);
+      m.addEventListener('endEvent', () => c.setAttribute('visibility', 'hidden'));
+      setTimeout(() => { try { c.setAttribute('visibility', 'visible'); m.beginElement(); } catch (x) {} }, 400 + delay * 1000);
+    }
+  }
+  if (!still) {
+    play();
+    replay.hidden = false;
+    replay.addEventListener('click', play);
+  }
+
+  document.querySelectorAll('.codebox').forEach(box => {
+    const b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+    b.addEventListener('click', () => copyText(box.querySelector('code').textContent, b, 'Copy'));
+    box.appendChild(b);
+  });
+
+  function copyText(text, btn, label) {
+    navigator.clipboard.writeText(text)
+      .then(() => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = label, 1500); })
+      .catch(() => { btn.textContent = 'Copy blocked here'; setTimeout(() => btn.textContent = label, 2000); });
+  }
+  const dl = document.getElementById('dl');
+  dl.addEventListener('click', () => {
+    try {
+      const url = URL.createObjectURL(new Blob([clean], {type: 'text/html'}));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'Carter-Powers-Multimodal-Knowledge-Management.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) { document.getElementById('dlnote').style.color = 'var(--ink)'; }
+  });
+  const cp = document.getElementById('cp');
+  cp.addEventListener('click', () => copyText(clean, cp, "Copy the page's code"));
+  const cpp = document.getElementById('cpp');
+  cpp.addEventListener('click', () => copyText(document.getElementById('prompt').textContent, cpp, 'Copy a starter prompt'));
+}
+</script>
+</body>
+</html>
