@@ -436,7 +436,7 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px
       <li><h3>Every model runs</h3><p>Each of the eight loaded and answered using the archived llama.cpp alone.</p></li>
       <li><h3>It works with the connection off</h3><p>With Wi-Fi off and the laptop confirmed unreachable, models answered through llama.cpp and LM Studio, and a small model completed a multi-step agent task.</p></li>
       <li><h3>The agent completes real tasks</h3><p>OpenCode, driven by a model on the laptop, created files, wrote and ran a script, and saved the correct result, in the terminal and in the browser.</p></li>
-      <li><h3>A small model can drive the agent</h3><p>gpt-oss-20b, a 12 GB model, completed the same task inside OpenCode. It and Gemma 4 12B (7 GB) each passed a separate multi-step tool test three times out of three.</p></li>
+      <li><h3>A small model can drive the agent</h3><p>gpt-oss-20b, a 12 GB model, completed the same task inside OpenCode. In a separate minimal test loop, all seven chat models, down to the 7 GB one, completed a multi-step task three times out of three, and each fixed a two-bug project without touching its test. One attempt, by gpt-oss-20b, ended in a server error. Its five repeat attempts passed.</p></li>
       <li><h3>Nothing can leave by accident</h3><p>The agent offered hosted cloud models by default. A policy now blocks every provider except the local server, and its model list shows local models only.</p></li>
     </ul>
   </section>
@@ -532,7 +532,7 @@ footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px
     </div>
     <ul class="checks">
       <li><h3>Ordinary hardware</h3><p>Everything ran on a 128 GB machine. The two small models are sized for a 16 GB laptop but were not measured on one, where they would run several times slower.</p></li>
-      <li><h3>Harder agent work</h3><p>The agent tasks were short: a handful of steps in a small folder. Long tasks across a large project were not tried.</p></li>
+      <li><h3>Harder agent work</h3><p>The agent tasks were small: up to a dozen steps in a folder of three files. Long tasks across a large project were not tried.</p></li>
       <li><h3>Repeat runs</h3><p>Each task in the four-model comparison was run once, so those results are a first impression.</p></li>
       <li><h3>Other platforms</h3><p>The format and tools support Windows and Linux. Nothing here was measured on them.</p></li>
     </ul>
