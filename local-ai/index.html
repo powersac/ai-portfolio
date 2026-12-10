@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local open-source AI on one laptop</title>
+<meta name="claude:search" content="A one-page summary of a local, open-source AI setup: eight open models plus speech tools running on a single laptop with no internet, no subscription, and no data leaving the machine. It shows a system diagram of what goes in, what you get, and what the setup does not need, followed by a table of each model with its role, publisher, size, licence, and indicative speed. Also covers why this matters where connectivity, cost, or data sovereignty are constraints, and what it takes to reproduce.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column, 1040px max. Summary first, system diagram second,
+   the model table third, then two short plain-language sections side by side. */
+:root {
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --ink: #14211f;
+  --muted: #586966;
+  --line: #d3dbd9;
+  --accent: #0e5f59;
+  --accent-soft: #e2efed;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1615;
+    --surface: #172120;
+    --ink: #e6edeb;
+    --muted: #9aaba7;
+    --line: #2b3a38;
+    --accent: #62c4b8;
+    --accent-soft: #1b3431;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1615;
+  --surface: #172120;
+  --ink: #e6edeb;
+  --muted: #9aaba7;
+  --line: #2b3a38;
+  --accent: #62c4b8;
+  --accent-soft: #1b3431;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1, h2 { font-family: var(--font-display); font-weight: 500; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.6vw, 44px); line-height: 1.12; letter-spacing: -0.01em; max-width: 20ch; }
+h2 { font-size: 24px; line-height: 1.2; }
+h3 { font-size: 15px; font-weight: 600; }
+.eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent);
+}
+.muted { color: var(--muted); }
+.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+
+/* Header */
+.intro { display: flex; flex-direction: column; gap: 18px; }
+.lede { font-size: 19px; line-height: 1.5; max-width: 62ch; }
+.facts {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  margin-top: 10px;
+}
+.fact { padding: 16px 20px 16px 0; display: flex; flex-direction: column; gap: 2px; }
+.fact + .fact { padding-left: 20px; border-left: 1px solid var(--line); }
+.fact b { font-family: var(--font-data); font-weight: 500; font-size: 22px; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+
+/* Sections */
+section { display: flex; flex-direction: column; gap: 16px; }
+.section-head { display: flex; flex-direction: column; gap: 6px; }
+.section-head p { color: var(--muted); max-width: 68ch; }
+
+/* Diagram */
+.diagram {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 20px; overflow-x: auto;
+}
+.diagram svg { display: block; width: 100%; min-width: 780px; height: auto; color: var(--ink); font-family: var(--font-body); }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: 80ch; }
+.d-boundary { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }
+.d-in { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.d-out { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.d-off { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+.d-wire { fill: none; stroke: currentColor; stroke-width: 1.25; }
+.d-cut { fill: none; stroke: var(--muted); stroke-width: 1.25; }
+.d-cut-dash { stroke-dasharray: 5 4; }
+.d-arrow { fill: currentColor; }
+.d-head { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; fill: var(--muted); }
+.d-title { font-size: 14.5px; font-weight: 600; fill: currentColor; }
+.d-sub { font-size: 12px; fill: var(--muted); }
+.d-off-title { font-size: 14.5px; font-weight: 600; fill: var(--muted); }
+.d-note { font-size: 12px; fill: currentColor; }
+.d-line-label { font-size: 13px; font-weight: 500; fill: var(--accent); }
+
+/* Table */
+.table-wrap {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  overflow-x: auto;
+}
+table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+tbody tr:last-child td { border-bottom: 0; }
+thead th {
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); background: var(--bg); white-space: nowrap;
+}
+thead th small { display: block; font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+td.idx { color: var(--muted); width: 1%; }
+td.role { font-weight: 500; font-size: 15px; min-width: 230px; }
+td.model { font-family: var(--font-data); font-size: 13.5px; white-space: nowrap; }
+td.lic { min-width: 210px; }
+td.role { width: 24%; }
+td.r, th.r { text-align: right; }
+td small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-top: 3px; font-weight: 400; font-family: var(--font-body); }
+.pill {
+  display: inline-block; margin-top: 7px; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap;
+}
+.pill.small { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+.pill.large { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.size { min-width: 120px; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 7px; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.table-notes { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; max-width: 86ch; }
+.table-notes strong { color: var(--ink); font-weight: 600; }
+
+/* Two columns */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.points { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
+.points li { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.points p { color: var(--muted); font-size: 15px; }
+.spec { display: grid; grid-template-columns: max-content 1fr; border-top: 1px solid var(--line); }
+.spec dt, .spec dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.spec dt { font-weight: 600; padding-right: 28px; }
+.spec dd { color: var(--muted); }
+.spec dd b { color: var(--ink); font-weight: 500; }
+
+/* Technical notes */
+.tech {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 40px;
+}
+.tech div { display: flex; flex-direction: column; gap: 2px; }
+.tech dt { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tech dd { margin: 0; font-size: 14.5px; }
+.tech code { font-family: var(--font-data); font-size: 13.5px; }
+
+footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 13.5px; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .page { padding: 32px 16px 40px; gap: 36px; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .fact:nth-child(3) { padding-left: 0; border-left: 0; }
+  .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .pair { grid-template-columns: 1fr; gap: 36px; }
+  .tech { grid-template-columns: 1fr; }
+  .lede { font-size: 17.5px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="intro">
+    <p class="eyebrow">Best-practice open-source setup for powerful local machines &middot; As of December 2026</p>
+    <h1>A full set of capable AI models, running on one laptop</h1>
+    <p class="lede">Eight open models and two speech tools run entirely on a single laptop. There is no internet connection, no subscription, and no data leaving the machine.</p>
+  </header>
+
+  <section aria-labelledby="h-system">
+    <div class="section-head">
+      <h2 id="h-system">How the setup works</h2>
+      <p>Three things go in. Five capabilities come out. Nothing crosses the edge of the machine.</p>
+    </div>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 1000 430" role="img" aria-label="System diagram. Open model files, an open runtime, and one laptop combine to provide chat, reasoning, vision, document search, and speech. All of it stays on the laptop. A cloud service, an account or subscription, and an internet connection are shown outside the machine with no link to it.">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path class="d-arrow" d="M0 1 L10 5 L0 9 Z"/>
+            </marker>
+          </defs>
+
+          <rect class="d-boundary" x="10" y="20" width="700" height="392" rx="14"/>
+
+          <text class="d-head" x="32" y="52">WHAT GOES IN</text>
+          <text class="d-head" x="452" y="52">WHAT YOU GET</text>
+          <text class="d-head" x="780" y="52">WHAT IT DOES NOT NEED</text>
+
+          <!-- inputs -->
+          <rect class="d-in" x="32" y="66" width="250" height="88" rx="8"/>
+          <text class="d-title" x="48" y="96">Open model files</text>
+          <text class="d-sub" x="48" y="118">8 models in the GGUF format</text>
+          <text class="d-sub" x="48" y="136">about 300 GB, each file hash-checked</text>
+
+          <rect class="d-in" x="32" y="170" width="250" height="88" rx="8"/>
+          <text class="d-title" x="48" y="200">Open runtime</text>
+          <text class="d-sub" x="48" y="222">llama.cpp, open source</text>
+          <text class="d-sub" x="48" y="240">LM Studio, free</text>
+
+          <rect class="d-in" x="32" y="274" width="250" height="88" rx="8"/>
+          <text class="d-title" x="48" y="304">One laptop</text>
+          <text class="d-sub" x="48" y="326">Apple MacBook, M4 Max</text>
+          <text class="d-sub" x="48" y="344">128 GB memory</text>
+
+          <!-- wiring -->
+          <path class="d-wire" d="M282 110 H320 M282 214 H320 M282 318 H320 M320 110 V318 M320 214 H414 M414 92 V336"/>
+          <path class="d-wire" d="M414 92 H450" marker-end="url(#arrow)"/>
+          <path class="d-wire" d="M414 153 H450" marker-end="url(#arrow)"/>
+          <path class="d-wire" d="M414 214 H450" marker-end="url(#arrow)"/>
+          <path class="d-wire" d="M414 275 H450" marker-end="url(#arrow)"/>
+          <path class="d-wire" d="M414 336 H450" marker-end="url(#arrow)"/>
+          <text class="d-note" x="367" y="204" text-anchor="middle">runs locally</text>
+
+          <!-- outputs -->
+          <rect class="d-out" x="452" y="66" width="236" height="52" rx="8"/>
+          <text class="d-title" x="468" y="88">Chat</text>
+          <text class="d-sub" x="468" y="106">questions, drafting, summaries</text>
+
+          <rect class="d-out" x="452" y="127" width="236" height="52" rx="8"/>
+          <text class="d-title" x="468" y="149">Reasoning</text>
+          <text class="d-sub" x="468" y="167">problems that take several steps</text>
+
+          <rect class="d-out" x="452" y="188" width="236" height="52" rx="8"/>
+          <text class="d-title" x="468" y="210">Vision</text>
+          <text class="d-sub" x="468" y="228">reads images and screenshots</text>
+
+          <rect class="d-out" x="452" y="249" width="236" height="52" rx="8"/>
+          <text class="d-title" x="468" y="271">Document search</text>
+          <text class="d-sub" x="468" y="289">over your own files</text>
+
+          <rect class="d-out" x="452" y="310" width="236" height="52" rx="8"/>
+          <text class="d-title" x="468" y="332">Speech</text>
+          <text class="d-sub" x="468" y="350">speech to text, text to speech</text>
+
+          <text class="d-line-label" x="32" y="394">Everything inside this line stays on the laptop.</text>
+
+          <!-- not needed -->
+          <rect class="d-off" x="780" y="78" width="206" height="64" rx="8"/>
+          <text class="d-off-title" x="796" y="105">Cloud service</text>
+          <text class="d-sub" x="796" y="125">no data leaves the machine</text>
+          <path class="d-cut d-cut-dash" d="M780 110 H742"/>
+          <path class="d-cut" d="M720 104 L732 116 M732 104 L720 116"/>
+
+          <rect class="d-off" x="780" y="182" width="206" height="64" rx="8"/>
+          <text class="d-off-title" x="796" y="209">Account or subscription</text>
+          <text class="d-sub" x="796" y="229">no sign-in, no fee</text>
+          <path class="d-cut d-cut-dash" d="M780 214 H742"/>
+          <path class="d-cut" d="M720 208 L732 220 M732 208 L720 220"/>
+
+          <rect class="d-off" x="780" y="286" width="206" height="64" rx="8"/>
+          <text class="d-off-title" x="796" y="313">Internet connection</text>
+          <text class="d-sub" x="796" y="333">works fully offline</text>
+          <path class="d-cut d-cut-dash" d="M780 318 H742"/>
+          <path class="d-cut" d="M720 312 L732 324 M732 312 L720 324"/>
+        </svg>
+      </div>
+      <figcaption>Open model files and an open runtime, loaded on one laptop, provide all five capabilities. The three items on the right have no link to the machine because the setup does not use them.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="h-models">
+    <div class="section-head">
+      <h2 id="h-models">The models</h2>
+      <p>Each row is one model on the machine, smallest to largest. The first column says what it is for. The rest is the technical detail. This is the set as of December 2026. Open models change often, so expect newer ones to replace these. The method stays the same.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">What it is for</th>
+            <th scope="col">Model</th>
+            <th scope="col">Publisher</th>
+            <th scope="col">Size on disk</th>
+            <th scope="col">Licence</th>
+            <th scope="col" class="r">Indicative speed<small>tokens per second</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="idx num">1</td>
+            <td class="role">Search over your own documents</td>
+            <td class="model">Qwen3 Embedding 0.6B</td>
+            <td>Alibaba</td>
+            <td class="size"><span class="num">0.6 GB</span><div class="bar"><i style="width:0.6%"></i></div></td>
+            <td class="lic">Apache 2.0</td>
+            <td class="r"><span class="muted">Not a chat model</span><small>Returns 1024-dimension vectors</small></td>
+          </tr>
+          <tr>
+            <td class="idx num">2</td>
+            <td class="role">Small general model with vision<br><span class="pill small">Runs on an ordinary 16 GB laptop</span></td>
+            <td class="model">Gemma 4 12B</td>
+            <td>Google</td>
+            <td class="size"><span class="num">7.3 GB</span><div class="bar"><i style="width:7.7%"></i></div></td>
+            <td class="lic">Apache 2.0</td>
+            <td class="r num">53</td>
+          </tr>
+          <tr>
+            <td class="idx num">3</td>
+            <td class="role">Small reasoning model<br><span class="pill small">Runs on an ordinary 16 GB laptop</span></td>
+            <td class="model">gpt-oss-20b</td>
+            <td>OpenAI</td>
+            <td class="size"><span class="num">12.1 GB</span><div class="bar"><i style="width:12.7%"></i></div></td>
+            <td class="lic">Apache 2.0</td>
+            <td class="r num">131</td>
+          </tr>
+          <tr>
+            <td class="idx num">4</td>
+            <td class="role">Mid-size model with vision</td>
+            <td class="model">Gemma 4 31B</td>
+            <td>Google</td>
+            <td class="size"><span class="num">28.7 GB</span><div class="bar"><i style="width:30.2%"></i></div></td>
+            <td class="lic">Apache 2.0</td>
+            <td class="r num">17</td>
+          </tr>
+          <tr>
+            <td class="idx num">5</td>
+            <td class="role">Fast everyday model with vision</td>
+            <td class="model">Qwen3.6-35B-A3B</td>
+            <td>Alibaba</td>
+            <td class="size"><span class="num">32.7 GB</span><div class="bar"><i style="width:34.4%"></i></div></td>
+            <td class="lic">Apache 2.0</td>
+            <td class="r num">89</td>
+          </tr>
+          <tr>
+            <td class="idx num">6</td>
+            <td class="role">Strong reasoning<br><span class="pill large">Needs a high-memory machine</span></td>
+            <td class="model">gpt-oss-120b</td>
+            <td>OpenAI</td>
+            <td class="size"><span class="num">63.4 GB</span><div class="bar"><i style="width:66.7%"></i></div></td>
+            <td class="lic">Apache 2.0</td>
+            <td class="r num">91</td>
+          </tr>
+          <tr>
+            <td class="idx num">7</td>
+            <td class="role">Large general model with vision<br><span class="pill large">Needs a high-memory machine</span></td>
+            <td class="model">Mistral Medium 3.5 128B</td>
+            <td>Mistral</td>
+            <td class="size"><span class="num">81 GB</span><div class="bar"><i style="width:85.3%"></i></div></td>
+            <td class="lic">Modified MIT<small>Free unless the user's company has over $20M monthly revenue</small></td>
+            <td class="r"><span class="num">6</span><small>Context window limited to about 32k to fit</small></td>
+          </tr>
+          <tr>
+            <td class="idx num">8</td>
+            <td class="role">Largest model, with vision<br><span class="pill large">Needs a high-memory machine</span></td>
+            <td class="model">Qwen3.8-Flash-Next</td>
+            <td>Alibaba</td>
+            <td class="size"><span class="num">95 GB</span><div class="bar"><i style="width:100%"></i></div></td>
+            <td class="lic">Qwen Community 1.0<small>Free, including commercial use, except reselling it as a hosted model service or AI work assistant</small></td>
+            <td class="r num">45</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-notes">
+      <p><strong>Also on the machine:</strong> Whisper large-v3-turbo for speech to text, and Kokoro for text to speech.</p>
+      <p><strong>About the speeds:</strong> they come from a one-question load test on this laptop. Read them as indicative, not as benchmarks. A token is a word or part of a word.</p>
+      <p><strong>How it was verified:</strong> every model file was checked against the publisher's SHA-256 hash, then loaded and run with the archived llama.cpp (build b13132) alone.</p>
+    </div>
+  </section>
+
+  <div class="pair">
+    <section aria-labelledby="h-why">
+      <div class="section-head">
+        <h2 id="h-why">Why this matters where connectivity, cost, or data sovereignty are constraints</h2>
+      </div>
+      <ul class="points">
+        <li>
+          <h3>It works with no connection</h3>
+          <p>Every model was load-tested with only the archived runtime. The installers are stored with the models, so the whole kit can be rebuilt offline.</p>
+        </li>
+        <li>
+          <h3>The software is free</h3>
+          <p>There is no subscription and no usage fee. Six of the eight models use the Apache 2.0 licence. The other two are free within the limits shown in the table.</p>
+        </li>
+        <li>
+          <h3>The data stays where it is</h3>
+          <p>Questions, documents, and answers never leave the laptop. There is no account and no outside service in the path.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-repro">
+      <div class="section-head">
+        <h2 id="h-repro">What it takes to reproduce</h2>
+      </div>
+      <dl class="spec">
+        <dt>Hardware</dt>
+        <dd><b>An ordinary 16 GB laptop</b> for models 2 and 3. <b>A high-memory machine</b> for models 6 to 8. This build used an Apple MacBook with an M4 Max chip and 128 GB of memory.</dd>
+        <dt>Disk</dt>
+        <dd><b>About 300 GB</b> for the full set. <b>About 19 GB</b> for models 2 and 3 alone.</dd>
+        <dt>Time</dt>
+        <dd>Mostly the one-time download of the model files. After that, the kit copies from a drive and installs with no connection.</dd>
+        <dt>Software cost</dt>
+        <dd><b>Zero.</b> llama.cpp is open source and LM Studio is free.</dd>
+        <dt>Platforms</dt>
+        <dd>The GGUF model format runs on Mac, Windows, and Linux. Installers for Mac and Windows are in the archive.</dd>
+      </dl>
+    </section>
+  </div>
+
+  <footer><a href="../" style="color:var(--accent)">Carter Powers, AI work</a>. Built and verified December 2026. All figures were measured on the machine described above. Model names, sizes, and licences are correct as of that date.</footer>
+
+</main>
+</body>
+</html>
